@@ -1,0 +1,41 @@
+<?php
+
+namespace App\Http\Controllers\Api\Broker;
+
+use App\Http\Controllers\Api\ApiController;
+use App\Http\Resources\ClaimAttachmentResource;
+use App\Http\Resources\ClaimResource;
+use App\Http\Resources\ClaimStatusHistoryResource;
+use App\Models\Claim;
+use Illuminate\Http\JsonResponse;
+
+class ClaimsController extends ApiController
+{
+    public function index(): JsonResponse
+    {
+        $claims = Claim::visibleTo(request()->user())->with(['client', 'serviceProvider'])->latest()->paginate();
+
+        return $this->paginated($claims, ClaimResource::collection($claims), 'Claims list.');
+    }
+
+    public function show(Claim $claim): JsonResponse
+    {
+        $this->authorize('view', $claim);
+
+        return $this->success(new ClaimResource($claim->load(['client', 'serviceProvider', 'attachments.uploadedBy', 'statusHistories.changedByUser'])), 'Claim details.');
+    }
+
+    public function attachments(Claim $claim): JsonResponse
+    {
+        $this->authorize('view', $claim);
+
+        return $this->success(ClaimAttachmentResource::collection($claim->attachments()->with('uploadedBy')->latest()->get()), 'Claim attachments.');
+    }
+
+    public function timeline(Claim $claim): JsonResponse
+    {
+        $this->authorize('view', $claim);
+
+        return $this->success(ClaimStatusHistoryResource::collection($claim->statusHistories()->with('changedByUser')->get()), 'Claim timeline.');
+    }
+}

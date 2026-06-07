@@ -1,0 +1,6 @@
+@extends('layouts.admin')
+@section('content')
+<x-ui.page-header title="Client Dashboard" subtitle="Your claims, broker connection, and recent service activity." />
+<div class="row g-4 mb-4"><x-ui.stat-card title="Client" :value="$stats['client']->display_name ?? 'N/A'" icon="fa-user" tone="primary" /><x-ui.stat-card title="Broker" :value="$stats['client']->broker->name ?? 'Direct'" icon="fa-handshake" tone="success" /></div>
+<div class="row g-4"><div class="col-lg-4"><div class="card p-4"><h5>Claims by Status</h5>@foreach($stats['claims_by_status'] as $status => $count)<div class="d-flex justify-content-between py-2 border-bottom"><span><x-ui.status-badge :status="$status" /></span><strong>{{ $count }}</strong></div>@endforeach</div></div><div class="col-lg-8"><div class="card p-4"><h5>Recent Claims</h5><table class="table"><thead><tr><th>Claim</th><th>Provider</th><th>Status</th></tr></thead><tbody>@forelse($stats['recent_claims'] as $claim)<tr><td><a href="{{ route('client.claims.show', $claim) }}">{{ $claim->claim_number }}</a></td><td>{{ $claim->serviceProvider->name ?? '' }}</td><td><x-ui.status-badge :status="$claim->status" /></td></tr>@empty<tr><td colspan="3" class="text-center text-muted">No claims yet.</td></tr>@endforelse</tbody></table></div></div></div>
+@endsection

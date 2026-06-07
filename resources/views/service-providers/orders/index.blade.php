@@ -1,0 +1,6 @@
+@extends('layouts.admin')
+
+@section('content')
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4"><div><p class="aidplus-eyebrow mb-1">Supplies</p><h2 class="h4 mb-1">My Orders</h2><p class="text-muted mb-0">Track submitted goods orders and their wallet impact.</p></div><a href="{{ route('service-provider.orders.create') }}" class="btn btn-primary">New Order</a></div>
+<div class="card border-0 shadow-sm"><div class="card-body"><div class="table-responsive"><table class="table table-hover align-middle aidplus-datatable"><thead><tr><th>Order</th><th>Total</th><th>Status</th><th>Submitted</th><th class="text-end">Actions</th></tr></thead><tbody>@foreach($orders as $order)<tr><td>{{ $order->order_number }}</td><td>{{ number_format($order->total_amount, 2) }}</td><td><span class="badge text-bg-light border">{{ App\Models\ServiceProviderOrder::STATUS_SELECT[$order->status] ?? ucfirst($order->status) }}</span></td><td>{{ optional($order->submitted_at)->format('Y-m-d H:i') }}</td><td class="text-end"><a href="{{ route('service-provider.orders.show', $order) }}" class="btn btn-sm btn-outline-secondary">View</a></td></tr>@endforeach</tbody></table></div></div></div>
+@endsection
