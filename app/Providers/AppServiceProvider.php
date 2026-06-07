@@ -18,7 +18,7 @@ class AppServiceProvider extends ServiceProvider
         JsonResource::withoutWrapping();
         Paginator::useBootstrapFive();
 
-        if (class_exists(Passport::class)) {
+        if (class_exists(Passport::class) && filter_var(env('PASSPORT_HASH_CLIENT_SECRETS', false), FILTER_VALIDATE_BOOLEAN)) {
             Passport::hashClientSecrets();
         }
     }

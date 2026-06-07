@@ -7,14 +7,12 @@ use App\Models\Claim;
 use App\Models\ClaimStatusHistory;
 use App\Models\Client;
 use App\Models\Good;
-use App\Models\Role;
 use App\Models\ServiceProvider;
 use App\Models\ServiceProviderOrder;
 use App\Models\ServiceProviderOrderItem;
 use App\Models\User;
 use App\Services\ServiceProviders\ServiceProviderWalletService;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class SampledataProvider extends Seeder
 {
@@ -59,79 +57,6 @@ class SampledataProvider extends Seeder
                 ['email' => $email],
                 $data + ['notes' => 'Seeded sample client', 'created_by' => $admin->id, 'updated_by' => $admin->id]
             );
-        }
-
-        $providerRolePermissions = Role::findOrFail(3)->permissions()->pluck('id')->all();
-        $brokerRolePermissions = Role::findOrFail(4)->permissions()->pluck('id')->all();
-        $clientRolePermissions = Role::findOrFail(6)->permissions()->pluck('id')->all();
-
-        $sampleProviderRole = Role::updateOrCreate(
-            [
-                'module' => 'service_provider',
-                'service_provider_id' => $serviceProviders['SP-REG-001']->id,
-                'title' => 'Provider Operations Manager',
-            ],
-            [
-                'description' => 'Seeded service provider manager role',
-                'created_by' => $admin->id,
-                'updated_by' => $admin->id,
-            ]
-        );
-        $sampleProviderRole->permissions()->sync($providerRolePermissions);
-
-        $sampleBrokerRole = Role::updateOrCreate(
-            [
-                'module' => 'broker',
-                'broker_id' => $brokerRecords['BR-REG-001']->id,
-                'title' => 'Broker Operations Manager',
-            ],
-            [
-                'description' => 'Seeded broker manager role',
-                'created_by' => $admin->id,
-                'updated_by' => $admin->id,
-            ]
-        );
-        $sampleBrokerRole->permissions()->sync($brokerRolePermissions);
-
-        $sampleClientRole = Role::updateOrCreate(
-            [
-                'module' => 'client',
-                'client_id' => $clientRecords['jane.doe@aidplus.test']->id,
-                'title' => 'Client Account Manager',
-            ],
-            [
-                'description' => 'Seeded client account role',
-                'created_by' => $admin->id,
-                'updated_by' => $admin->id,
-            ]
-        );
-        $sampleClientRole->permissions()->sync($clientRolePermissions);
-
-        $portalUsers = [
-            ['email' => 'provider.manager@aidplus.test', 'name' => 'Provider Manager', 'user_type' => 'service_provider', 'service_provider_id' => $serviceProviders['SP-REG-001']->id, 'roles' => [$sampleProviderRole->id]],
-            ['email' => 'broker.manager@aidplus.test', 'name' => 'Broker Manager', 'user_type' => 'broker', 'broker_id' => $brokerRecords['BR-REG-001']->id, 'roles' => [$sampleBrokerRole->id]],
-            ['email' => 'client.user@aidplus.test', 'name' => 'Client User', 'user_type' => 'client', 'client_id' => $clientRecords['jane.doe@aidplus.test']->id, 'roles' => [$sampleClientRole->id]],
-        ];
-
-        foreach ($portalUsers as $portalUser) {
-            $user = User::updateOrCreate(
-                ['email' => $portalUser['email']],
-                [
-                    'name' => $portalUser['name'],
-                    'second_name' => 'Seeded',
-                    'password' => Hash::make('password'),
-                    'username' => str($portalUser['email'])->before('@')->slug(),
-                    'phonenumber' => '+256799000000',
-                    'status' => '1',
-                    'type' => 'user',
-                    'user_type' => $portalUser['user_type'],
-                    'service_provider_id' => $portalUser['service_provider_id'] ?? null,
-                    'broker_id' => $portalUser['broker_id'] ?? null,
-                    'client_id' => $portalUser['client_id'] ?? null,
-                ]
-            );
-
-            $user->roles()->sync($portalUser['roles']);
         }
 
         $claims = [
@@ -181,7 +106,7 @@ class SampledataProvider extends Seeder
                 'status' => 'submitted',
                 'notes' => 'Seeded order awaiting approval.',
                 'submitted_at' => now(),
-                'ordered_by' => User::where('email', 'provider.manager@aidplus.test')->first()?->id,
+                'ordered_by' => User::where('email', env('AIDPLUS_PROVIDER_MANAGER_EMAIL', 'provider.manager@aidplus.test'))->first()?->id,
             ]
         );
 

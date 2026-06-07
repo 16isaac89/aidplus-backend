@@ -89,4 +89,18 @@ class AdminPortalPagesTest extends TestCase
                 ->exists()
         );
     }
+
+    public function test_admin_api_login_returns_a_clear_error_when_passport_clients_are_missing(): void
+    {
+        $this->postJson('/api/v1/admin/auth/login', [
+            'email' => 'admin@aidplus.test',
+            'password' => 'password',
+            'device_name' => 'aidplus-admin-mobile',
+        ])
+            ->assertStatus(503)
+            ->assertJson([
+                'status' => 'error',
+                'message' => 'API authentication is not configured on this server. Run php artisan passport:install --force and try again.',
+            ]);
+    }
 }
