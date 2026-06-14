@@ -84,6 +84,22 @@ class PermissionsTableSeeder extends Seeder
             71 => 'goods_order_create',
             72 => 'service_provider_wallet_access',
             73 => 'service_provider_wallet_adjust',
+            74 => 'insurance_category_access',
+            75 => 'insurance_category_create',
+            76 => 'insurance_category_edit',
+            77 => 'insurance_category_delete',
+            78 => 'insurance_service_access',
+            79 => 'insurance_service_create',
+            80 => 'insurance_service_edit',
+            81 => 'insurance_service_delete',
+            82 => 'zone_access',
+            83 => 'zone_create',
+            84 => 'zone_edit',
+            85 => 'zone_delete',
+            86 => 'area_access',
+            87 => 'area_create',
+            88 => 'area_edit',
+            89 => 'area_delete',
         ];
 
         foreach ($permissions as $id => $title) {

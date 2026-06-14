@@ -1,0 +1,5 @@
+@extends('layouts.admin')
+@section('content')
+<x-ui.page-header title="Create Area / District" subtitle="Attach an area or district to a zone for client assignment." />
+<div class="card p-4"><form method="POST" action="{{ route('admin.areas.store') }}" class="row g-3">@csrf<div class="col-md-5"><label class="form-label">Zone</label><select class="form-select" name="zone_id">@foreach($zones as $zone)<option value="{{ $zone->id }}">{{ $zone->name }}</option>@endforeach</select></div><div class="col-md-4"><label class="form-label">Area / District</label><input class="form-control" name="name" value="{{ old('name') }}"></div><div class="col-md-3"><label class="form-label">Status</label><select class="form-select" name="status"><option value="active">Active</option><option value="inactive">Inactive</option></select></div><div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="4">{{ old('notes') }}</textarea></div><div class="col-12"><button class="btn btn-primary">Save area</button></div></form></div>
+@endsection

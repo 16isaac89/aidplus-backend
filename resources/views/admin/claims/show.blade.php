@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 @section('content')
 
-<div class="card">
+<div class="card aidplus-surface">
     <div class="card-header">
         {{ trans('global.show') }} {{ trans('cruds.claim.title') }} - {{ $claim->claim_number }}
     </div>

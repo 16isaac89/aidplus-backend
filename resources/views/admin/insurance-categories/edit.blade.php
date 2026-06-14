@@ -1,0 +1,5 @@
+@extends('layouts.admin')
+@section('content')
+<x-ui.page-header title="Edit Insurance Category" subtitle="Update category naming and lifecycle status." />
+<div class="card p-4"><form method="POST" action="{{ route('admin.insurance-categories.update', $insuranceCategory) }}" class="row g-3">@csrf @method('PUT')<div class="col-md-8"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ old('name', $insuranceCategory->name) }}"></div><div class="col-md-4"><label class="form-label">Status</label><select class="form-select" name="status"><option value="active" @selected($insuranceCategory->status==='active')>Active</option><option value="inactive" @selected($insuranceCategory->status==='inactive')>Inactive</option></select></div><div class="col-12"><label class="form-label">Description</label><textarea class="form-control" name="description" rows="4">{{ old('description', $insuranceCategory->description) }}</textarea></div><div class="col-12"><button class="btn btn-primary">Save changes</button></div></form></div>
+@endsection

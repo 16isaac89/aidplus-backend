@@ -32,6 +32,10 @@ class AdminPortalPagesTest extends TestCase
             route('admin.service-providers.index'),
             route('admin.brokers.index'),
             route('admin.clients.index'),
+            route('admin.insurance-categories.index'),
+            route('admin.insurance-services.index'),
+            route('admin.zones.index'),
+            route('admin.areas.index'),
             route('admin.claims.index'),
             route('admin.goods.index'),
             route('admin.orders.index'),
@@ -66,6 +70,15 @@ class AdminPortalPagesTest extends TestCase
 
         $this->actingAs($admin)
             ->get(route('admin.wallets.show', $serviceProvider))
+            ->assertOk();
+    }
+
+    public function test_client_portal_can_view_linked_broker_page(): void
+    {
+        $clientUser = User::where('email', 'client.user@aidplus.test')->firstOrFail();
+
+        $this->actingAs($clientUser)
+            ->get(route('client.broker.show'))
             ->assertOk();
     }
 

@@ -56,6 +56,9 @@ class Client extends Model
         'phone',
         'email',
         'address',
+        'insurance_category_id',
+        'zone_id',
+        'area_id',
         'district',
         'city',
         'broker_id',
@@ -87,6 +90,21 @@ class Client extends Model
     public function broker()
     {
         return $this->belongsTo(Broker::class);
+    }
+
+    public function insuranceCategory()
+    {
+        return $this->belongsTo(InsuranceCategory::class);
+    }
+
+    public function zone()
+    {
+        return $this->belongsTo(Zone::class);
+    }
+
+    public function area()
+    {
+        return $this->belongsTo(Area::class);
     }
 
     public function claims()

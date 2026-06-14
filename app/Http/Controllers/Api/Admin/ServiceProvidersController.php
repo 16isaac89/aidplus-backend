@@ -7,16 +7,21 @@ use App\Http\Requests\Api\Organizations\StoreServiceProviderRequest;
 use App\Http\Requests\Api\Organizations\UpdateServiceProviderRequest;
 use App\Http\Resources\ServiceProviderResource;
 use App\Models\ServiceProvider;
+use App\Services\ServiceProviders\ServiceProviderManagementService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
 class ServiceProvidersController extends ApiController
 {
+    public function __construct(private readonly ServiceProviderManagementService $managementService)
+    {
+    }
+
     public function index(): JsonResponse
     {
         Gate::authorize('service_provider_access');
 
-        $providers = ServiceProvider::withCount(['users', 'claims'])->latest()->paginate();
+        $providers = ServiceProvider::with(['createdBy'])->withCount(['users', 'claims'])->latest()->paginate();
 
         return $this->paginated($providers, ServiceProviderResource::collection($providers), 'Service providers list.');
     }
@@ -25,7 +30,7 @@ class ServiceProvidersController extends ApiController
     {
         Gate::authorize('service_provider_create');
 
-        $provider = ServiceProvider::create($request->validated() + ['created_by' => $request->user()->id]);
+        $provider = $this->managementService->create($request->validated() + ['created_by' => $request->user()->id], $request->file('practicing_license'));
 
         return $this->success(new ServiceProviderResource($provider), 'Service provider created successfully.', 201);
     }
@@ -34,16 +39,16 @@ class ServiceProvidersController extends ApiController
     {
         Gate::authorize('service_provider_show');
 
-        return $this->success(new ServiceProviderResource($serviceProvider->loadCount(['users', 'claims'])), 'Service provider details.');
+        return $this->success(new ServiceProviderResource($serviceProvider->load(['createdBy'])->loadCount(['users', 'claims'])), 'Service provider details.');
     }
 
     public function update(UpdateServiceProviderRequest $request, ServiceProvider $serviceProvider): JsonResponse
     {
         Gate::authorize('service_provider_edit');
 
-        $serviceProvider->update($request->validated() + ['updated_by' => $request->user()->id]);
+        $serviceProvider = $this->managementService->update($serviceProvider, $request->validated() + ['updated_by' => $request->user()->id], $request->file('practicing_license'));
 
-        return $this->success(new ServiceProviderResource($serviceProvider->fresh()), 'Service provider updated successfully.');
+        return $this->success(new ServiceProviderResource($serviceProvider->fresh(['createdBy'])), 'Service provider updated successfully.');
     }
 
     public function destroy(ServiceProvider $serviceProvider): JsonResponse

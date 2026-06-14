@@ -15,7 +15,7 @@ class RolesController extends ApiController
     {
         Gate::authorize('role_access');
 
-        $roles = Role::with('permissions')->paginate();
+        $roles = Role::with(['permissions', 'serviceProvider', 'broker', 'client'])->paginate();
 
         return $this->paginated($roles, RoleResource::collection($roles), 'Roles list.');
     }
@@ -33,14 +33,14 @@ class RolesController extends ApiController
         $role = Role::create(['title' => $validated['title']]);
         $role->permissions()->sync($validated['permissions'] ?? []);
 
-        return $this->success(new RoleResource($role->load('permissions')), 'Role created successfully.', 201);
+        return $this->success(new RoleResource($role->load(['permissions', 'serviceProvider', 'broker', 'client'])), 'Role created successfully.', 201);
     }
 
     public function show(Role $role): JsonResponse
     {
         Gate::authorize('role_show');
 
-        return $this->success(new RoleResource($role->load('permissions')), 'Role details.');
+        return $this->success(new RoleResource($role->load(['permissions', 'serviceProvider', 'broker', 'client'])), 'Role details.');
     }
 
     public function update(Request $request, Role $role): JsonResponse
@@ -56,7 +56,7 @@ class RolesController extends ApiController
         $role->update(['title' => $validated['title']]);
         $role->permissions()->sync($validated['permissions'] ?? []);
 
-        return $this->success(new RoleResource($role->load('permissions')), 'Role updated successfully.');
+        return $this->success(new RoleResource($role->load(['permissions', 'serviceProvider', 'broker', 'client'])), 'Role updated successfully.');
     }
 
     public function destroy(Role $role): JsonResponse

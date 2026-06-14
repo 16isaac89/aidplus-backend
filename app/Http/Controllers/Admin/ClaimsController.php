@@ -48,6 +48,17 @@ class ClaimsController extends Controller
 
         if ($request->filled('status')) {
             $query->where('status', $request->status);
+        } elseif ($request->filled('status_bucket')) {
+            $statusBuckets = [
+                'new' => ['draft', 'submitted'],
+                'assessed' => ['under_review', 'approved', 'partially_approved'],
+                'pending_payment' => ['approved', 'partially_approved'],
+                'paid' => ['paid'],
+            ];
+
+            if (isset($statusBuckets[$request->string('status_bucket')->toString()])) {
+                $query->whereIn('status', $statusBuckets[$request->string('status_bucket')->toString()]);
+            }
         }
 
         if ($request->filled('service_date_from')) {

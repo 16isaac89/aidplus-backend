@@ -9,12 +9,18 @@ use App\Http\Requests\UpdateServiceProviderRequest;
 use App\Models\Claim;
 use App\Models\ServiceProvider;
 use App\Models\User;
+use App\Services\ServiceProviders\ServiceProviderManagementService;
 use Gate;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class ServiceProvidersController extends Controller
 {
+    public function __construct(private readonly ServiceProviderManagementService $managementService)
+    {
+    }
+
     public function index()
     {
         abort_if(Gate::denies('service_provider_access'), Response::HTTP_FORBIDDEN, '403 Forbidden');
@@ -33,10 +39,10 @@ class ServiceProvidersController extends Controller
 
     public function store(StoreServiceProviderRequest $request)
     {
-        $data = $request->all();
+        $data = $request->validated();
         $data['created_by'] = auth()->id();
 
-        ServiceProvider::create($data);
+        $this->managementService->create($data, $request->file('practicing_license'));
 
         return redirect()->route('admin.service-providers.index');
     }
@@ -50,10 +56,10 @@ class ServiceProvidersController extends Controller
 
     public function update(UpdateServiceProviderRequest $request, ServiceProvider $serviceProvider)
     {
-        $data = $request->all();
+        $data = $request->validated();
         $data['updated_by'] = auth()->id();
 
-        $serviceProvider->update($data);
+        $this->managementService->update($serviceProvider, $data, $request->file('practicing_license'));
 
         return redirect()->route('admin.service-providers.index');
     }
@@ -65,6 +71,17 @@ class ServiceProvidersController extends Controller
         $serviceProvider->load(['users.roles', 'claims', 'wallet']);
 
         return view('admin.service-providers.show', compact('serviceProvider'));
+    }
+
+    public function downloadLicense(ServiceProvider $serviceProvider)
+    {
+        abort_if(Gate::denies('service_provider_show'), Response::HTTP_FORBIDDEN, '403 Forbidden');
+        abort_unless($serviceProvider->hasPracticingLicense(), Response::HTTP_NOT_FOUND, 'Practicing license not found.');
+
+        return Storage::disk('local')->download(
+            $serviceProvider->practicing_license_path,
+            $serviceProvider->practicing_license_original_name
+        );
     }
 
     public function destroy(ServiceProvider $serviceProvider)

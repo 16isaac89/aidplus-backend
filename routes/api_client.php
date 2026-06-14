@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\Client\AuthController;
 use App\Http\Controllers\Api\Client\DashboardController;
 use App\Http\Controllers\Api\Client\ProfileController;
 use App\Http\Controllers\Api\Client\ClaimsController;
+use App\Http\Controllers\Api\Client\PaymentsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('client')->as('api.client.')->group(function () {
@@ -31,5 +32,9 @@ Route::prefix('client')->as('api.client.')->group(function () {
         Route::get('claims/{claim}/timeline', [ClaimsController::class, 'timeline']);
         Route::get('broker', [ClaimsController::class, 'broker']);
         Route::get('service-history', [ClaimsController::class, 'serviceHistory']);
+        Route::get('payments/categories', [PaymentsController::class, 'categories']);
+        Route::get('payments', [PaymentsController::class, 'index']);
+        Route::post('payments', [PaymentsController::class, 'store']);
+        Route::get('payments/{payment}', [PaymentsController::class, 'show']);
     });
 });

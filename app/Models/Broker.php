@@ -93,6 +93,11 @@ class Broker extends Model
         return $this->hasMany(Claim::class);
     }
 
+    public function getDisplayNameAttribute(): string
+    {
+        return $this->company_name ?: $this->name;
+    }
+
     public function createdBy()
     {
         return $this->belongsTo(User::class, 'created_by');

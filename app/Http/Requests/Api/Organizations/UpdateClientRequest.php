@@ -29,6 +29,12 @@ class UpdateClientRequest extends FormRequest
             'phone' => ['nullable', 'string', 'max:255'],
             'email' => ['nullable', 'email', 'max:255'],
             'address' => ['nullable', 'string'],
+            'insurance_category_id' => ['nullable', 'exists:insurance_categories,id'],
+            'zone_id' => ['nullable', 'exists:zones,id'],
+            'area_id' => [
+                'nullable',
+                Rule::exists('areas', 'id')->where(fn ($query) => $query->when($this->filled('zone_id'), fn ($nestedQuery) => $nestedQuery->where('zone_id', $this->input('zone_id')))),
+            ],
             'district' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
             'broker_id' => ['nullable', 'exists:brokers,id'],

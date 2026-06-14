@@ -12,6 +12,10 @@ class AuthGates
     {
         $user = \Auth::user();
         if ($user) {
+            Gate::before(function ($gateUser) {
+                return $gateUser && $gateUser->canAccessAdminPortal() ? true : null;
+            });
+
             $roles            = Role::with('permissions')->get();
             $permissionsArray = [];
             foreach ($roles as $role) {

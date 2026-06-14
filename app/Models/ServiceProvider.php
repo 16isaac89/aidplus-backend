@@ -35,6 +35,7 @@ class ServiceProvider extends Model
     ];
 
     protected $casts = [
+        'owner_qualifications' => 'array',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
@@ -46,6 +47,10 @@ class ServiceProvider extends Model
         'provider_type',
         'ownership_type',
         'registration_number',
+        'license_issuing_authority',
+        'practicing_license_path',
+        'practicing_license_original_name',
+        'owner_qualifications',
         'phone',
         'email',
         'address',
@@ -98,6 +103,11 @@ class ServiceProvider extends Model
     public function wallet()
     {
         return $this->hasOne(ServiceProviderWallet::class);
+    }
+
+    public function hasPracticingLicense(): bool
+    {
+        return ! empty($this->practicing_license_path) && ! empty($this->practicing_license_original_name);
     }
 
     public function createdBy()

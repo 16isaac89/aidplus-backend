@@ -24,44 +24,55 @@
 <body class="aidplus-body">
 <div class="aidplus-shell">
     @include('partials.menu')
+    <div class="aidplus-sidebar-backdrop" data-sidebar-backdrop></div>
     <div class="aidplus-main">
         <header class="aidplus-topbar">
-            <div class="d-flex align-items-center gap-3">
-                <button class="btn btn-outline-light d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#aidplusSidebar">
+            <div class="aidplus-topbar-left">
+                <button class="aidplus-shell-toggle d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#aidplusSidebar" aria-label="Open navigation">
                     <i class="fas fa-bars"></i>
                 </button>
-                <div>
-                    <p class="aidplus-eyebrow mb-1">Aidplus Platform</p>
+                <button class="btn aidplus-shell-toggle d-none d-lg-inline-flex" type="button" data-sidebar-collapse-toggle data-sidebar-label="Toggle compact sidebar" aria-label="Toggle compact sidebar">
+                    <i class="fas fa-compress"></i>
+                </button>
+                <div class="aidplus-topbar-copy">
+                    <p class="aidplus-eyebrow mb-1">Investor-ready operations</p>
                     <h1 class="aidplus-title mb-0">{{ trans('panel.site_title') }}</h1>
                 </div>
             </div>
-            <div class="d-flex align-items-center gap-3">
+            <div class="aidplus-topbar-right">
                 <span class="aidplus-user-chip">
-                    <i class="fas fa-user-shield"></i>
-                    {{ auth()->user()->name ?? 'Guest' }}
+                    <span class="aidplus-user-chip-avatar">{{ strtoupper(substr(auth()->user()->name ?? 'G', 0, 1)) }}</span>
+                    <span class="aidplus-user-chip-copy">
+                        <span class="aidplus-user-chip-name">{{ auth()->user()->name ?? 'Guest' }}</span>
+                        <span class="aidplus-user-chip-role">{{ auth()->user()->user_type ? \Illuminate\Support\Str::headline(str_replace('_', ' ', auth()->user()->user_type)) : 'Visitor' }}</span>
+                    </span>
                 </span>
             </div>
         </header>
         <main class="aidplus-content">
             <div class="container-fluid px-0">
-                @if(session('message'))
-                    <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
-                        {{ session('message') }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                <div class="aidplus-page-frame card">
+                    <div class="card-body p-4 p-lg-5">
+                        @if(session('message'))
+                            <div class="alert alert-success alert-dismissible fade show shadow-sm" role="alert">
+                                {{ session('message') }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
+                        @if($errors->any())
+                            <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
+                                <div class="fw-semibold mb-2">Please review the highlighted errors.</div>
+                                <ul class="mb-0 ps-3">
+                                    @foreach($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        @endif
+                        @yield('content')
                     </div>
-                @endif
-                @if($errors->any())
-                    <div class="alert alert-danger alert-dismissible fade show shadow-sm" role="alert">
-                        <div class="fw-semibold mb-2">Please review the highlighted errors.</div>
-                        <ul class="mb-0 ps-3">
-                            @foreach($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                    </div>
-                @endif
-                @yield('content')
+                </div>
             </div>
         </main>
         <form id="logoutform" action="{{ route('logout') }}" method="POST" class="d-none">@csrf</form>

@@ -10,8 +10,11 @@ use App\Http\Controllers\Api\Admin\ServiceProviderUsersController;
 use App\Http\Controllers\Api\Admin\BrokersController;
 use App\Http\Controllers\Api\Admin\BrokerUsersController;
 use App\Http\Controllers\Api\Admin\ClientsController;
+use App\Http\Controllers\Api\Admin\ClientUsersController;
+use App\Http\Controllers\Api\Admin\PaymentsController;
 use App\Http\Controllers\Api\Admin\ClaimsController;
 use App\Http\Controllers\Api\Admin\ReportsController;
+use App\Http\Controllers\Api\Admin\LookupsController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('admin')->as('api.admin.')->group(function () {
@@ -30,6 +33,9 @@ Route::prefix('admin')->as('api.admin.')->group(function () {
         Route::get('dashboard', [DashboardController::class, 'index']);
         Route::get('dashboard/claims-summary', [DashboardController::class, 'claimsSummary']);
         Route::get('dashboard/recent-activity', [DashboardController::class, 'recentActivity']);
+        Route::get('lookups/insurance-categories', [LookupsController::class, 'insuranceCategories']);
+        Route::get('lookups/zones', [LookupsController::class, 'zones']);
+        Route::get('lookups/areas', [LookupsController::class, 'areas']);
 
         Route::apiResource('users', UsersController::class);
         Route::apiResource('roles', RolesController::class)->except(['create', 'edit']);
@@ -48,6 +54,15 @@ Route::prefix('admin')->as('api.admin.')->group(function () {
         Route::delete('brokers/{broker}/users/{user}', [BrokerUsersController::class, 'destroy']);
 
         Route::apiResource('clients', ClientsController::class);
+        Route::get('clients/{client}/users', [ClientUsersController::class, 'index']);
+        Route::post('clients/{client}/users', [ClientUsersController::class, 'store']);
+        Route::match(['put', 'patch'], 'clients/{client}/users/{user}', [ClientUsersController::class, 'update']);
+        Route::delete('clients/{client}/users/{user}', [ClientUsersController::class, 'destroy']);
+        Route::get('payments', [PaymentsController::class, 'index']);
+        Route::get('payments/{payment}', [PaymentsController::class, 'show']);
+        Route::post('payments/{payment}/complete', [PaymentsController::class, 'complete']);
+        Route::post('payments/{payment}/fail', [PaymentsController::class, 'fail']);
+        Route::post('payments/{payment}/cancel', [PaymentsController::class, 'cancel']);
 
         Route::get('claims/{claim}/attachments', [ClaimsController::class, 'attachments']);
         Route::post('claims/{claim}/attachments', [ClaimsController::class, 'storeAttachment']);

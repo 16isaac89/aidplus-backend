@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\GoodsController;
 use App\Http\Controllers\Admin\HomeController as AdminHomeController;
 use App\Http\Controllers\Admin\MemberController;
 use App\Http\Controllers\Admin\ModuleRolesController;
+use App\Http\Controllers\Admin\PaymentsController as AdminPaymentsController;
 use App\Http\Controllers\Admin\OrganizationUsersController;
 use App\Http\Controllers\Admin\PermissionsController;
 use App\Http\Controllers\Admin\RolesController;
@@ -28,8 +29,10 @@ use App\Http\Controllers\Broker\ClientsController as BrokerPortalClientsControll
 use App\Http\Controllers\Broker\ClaimsController as BrokerClaimsController;
 use App\Http\Controllers\Broker\ReportsController as BrokerReportsController;
 use App\Http\Controllers\Client\DashboardController as ClientDashboardController;
+use App\Http\Controllers\Client\BrokerController as ClientBrokerController;
 use App\Http\Controllers\Client\ProfileController as ClientProfileController;
 use App\Http\Controllers\Client\ClaimsController as ClientClaimsController;
+use App\Http\Controllers\Client\PaymentsController as ClientPaymentsController;
 use App\Http\Controllers\Client\ServiceHistoryController;
 use App\Http\Controllers\ServiceProvider\DashboardController as ProviderDashboardController;
 use App\Http\Controllers\ServiceProvider\ProfileController as ProviderProfileController;
@@ -103,6 +106,7 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'portal:admin'])->grou
     Route::resource('members', MemberController::class);
 
     Route::get('service-providers/dashboard', [ServiceProvidersController::class, 'dashboard'])->name('service-providers.dashboard');
+    Route::get('service-providers/{serviceProvider}/license', [ServiceProvidersController::class, 'downloadLicense'])->name('service-providers.license');
     Route::get('service-providers/{serviceProvider}/manage-users', [ServiceProvidersController::class, 'manageUsers'])->name('service-providers.manageUsers');
     Route::post('service-providers/{serviceProvider}/store-user', [ServiceProvidersController::class, 'storeUser'])->name('service-providers.storeUser');
     Route::delete('service-providers/destroy', [ServiceProvidersController::class, 'massDestroy'])->name('service-providers.massDestroy');
@@ -117,6 +121,15 @@ Route::prefix('admin')->as('admin.')->middleware(['auth', 'portal:admin'])->grou
     Route::get('clients/dashboard', [ClientsController::class, 'dashboard'])->name('clients.dashboard');
     Route::delete('clients/destroy', [ClientsController::class, 'massDestroy'])->name('clients.massDestroy');
     Route::resource('clients', ClientsController::class);
+    Route::get('payments', [AdminPaymentsController::class, 'index'])->name('payments.index');
+    Route::get('payments/{payment}', [AdminPaymentsController::class, 'show'])->name('payments.show');
+    Route::post('payments/{payment}/complete', [AdminPaymentsController::class, 'complete'])->name('payments.complete');
+    Route::post('payments/{payment}/fail', [AdminPaymentsController::class, 'fail'])->name('payments.fail');
+    Route::post('payments/{payment}/cancel', [AdminPaymentsController::class, 'cancel'])->name('payments.cancel');
+    Route::resource('insurance-categories', \App\Http\Controllers\Admin\InsuranceCategoriesController::class)->except(['show']);
+    Route::resource('insurance-services', \App\Http\Controllers\Admin\InsuranceServicesController::class)->except(['show']);
+    Route::resource('zones', \App\Http\Controllers\Admin\ZonesController::class)->except(['show']);
+    Route::resource('areas', \App\Http\Controllers\Admin\AreasController::class)->except(['show']);
 
     Route::get('claims/dashboard', [AdminClaimsController::class, 'dashboard'])->name('claims.dashboard');
     Route::post('claims/{claim}/submit', [AdminClaimsController::class, 'submit'])->name('claims.submit');
@@ -167,6 +180,7 @@ Route::prefix('service-provider')->as('service-provider.')->middleware(['auth', 
     Route::get('dashboard', [ProviderDashboardController::class, 'index'])->name('dashboard');
     Route::get('profile', [ProviderProfileController::class, 'show'])->name('profile.show');
     Route::put('profile', [ProviderProfileController::class, 'update'])->name('profile.update');
+    Route::get('profile/license', [ProviderProfileController::class, 'downloadLicense'])->name('profile.license');
     Route::get('users', [ProviderUsersController::class, 'index'])->name('users.index');
     Route::post('users', [ProviderUsersController::class, 'store'])->name('users.store');
     Route::get('goods', [ProviderGoodsController::class, 'index'])->name('goods.index');
@@ -204,7 +218,12 @@ Route::prefix('client')->as('client.')->middleware(['auth', 'portal:client'])->g
     Route::get('dashboard', [ClientDashboardController::class, 'index'])->name('dashboard');
     Route::get('profile', [ClientProfileController::class, 'show'])->name('profile.show');
     Route::put('profile', [ClientProfileController::class, 'update'])->name('profile.update');
+    Route::get('broker', [ClientBrokerController::class, 'show'])->name('broker.show');
     Route::get('claims', [ClientClaimsController::class, 'index'])->name('claims.index');
     Route::get('claims/{claim}', [ClientClaimsController::class, 'show'])->name('claims.show');
     Route::get('service-history', [ServiceHistoryController::class, 'index'])->name('service-history.index');
+    Route::get('payments', [ClientPaymentsController::class, 'index'])->name('payments.index');
+    Route::get('payments/create', [ClientPaymentsController::class, 'create'])->name('payments.create');
+    Route::post('payments', [ClientPaymentsController::class, 'store'])->name('payments.store');
+    Route::get('payments/{payment}', [ClientPaymentsController::class, 'show'])->name('payments.show');
 });

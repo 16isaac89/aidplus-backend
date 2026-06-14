@@ -17,7 +17,7 @@ class ServiceProviderUsersController extends ApiController
     {
         Gate::authorize('manage_service_provider_users');
 
-        $users = $serviceProvider->users()->with('roles')->paginate();
+        $users = $serviceProvider->users()->with(['roles', 'serviceProvider'])->paginate();
 
         return $this->paginated($users, UserResource::collection($users), 'Service provider users list.');
     }
@@ -34,7 +34,11 @@ class ServiceProviderUsersController extends ApiController
         ]);
         $user->roles()->sync($request->validated('roles', []));
 
-        return $this->success(new UserResource($user->load('roles')), 'Service provider user created successfully.', 201);
+        return $this->success(
+            new UserResource($user->load(['roles', 'serviceProvider', 'broker', 'client'])),
+            'Service provider user created successfully.',
+            201
+        );
     }
 
     public function update(UpdatePortalUserRequest $request, ServiceProvider $serviceProvider, User $user): JsonResponse
@@ -52,7 +56,10 @@ class ServiceProviderUsersController extends ApiController
             $user->roles()->sync($request->validated('roles', []));
         }
 
-        return $this->success(new UserResource($user->fresh('roles')), 'Service provider user updated successfully.');
+        return $this->success(
+            new UserResource($user->fresh(['roles', 'serviceProvider', 'broker', 'client'])),
+            'Service provider user updated successfully.'
+        );
     }
 
     public function destroy(ServiceProvider $serviceProvider, User $user): JsonResponse

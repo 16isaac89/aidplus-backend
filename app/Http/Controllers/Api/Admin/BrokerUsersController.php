@@ -17,7 +17,7 @@ class BrokerUsersController extends ApiController
     {
         Gate::authorize('manage_broker_users');
 
-        $users = $broker->users()->with('roles')->paginate();
+        $users = $broker->users()->with(['roles', 'broker'])->paginate();
 
         return $this->paginated($users, UserResource::collection($users), 'Broker users list.');
     }
@@ -34,7 +34,11 @@ class BrokerUsersController extends ApiController
         ]);
         $user->roles()->sync($request->validated('roles', []));
 
-        return $this->success(new UserResource($user->load('roles')), 'Broker user created successfully.', 201);
+        return $this->success(
+            new UserResource($user->load(['roles', 'serviceProvider', 'broker', 'client'])),
+            'Broker user created successfully.',
+            201
+        );
     }
 
     public function update(UpdatePortalUserRequest $request, Broker $broker, User $user): JsonResponse
@@ -52,7 +56,10 @@ class BrokerUsersController extends ApiController
             $user->roles()->sync($request->validated('roles', []));
         }
 
-        return $this->success(new UserResource($user->fresh('roles')), 'Broker user updated successfully.');
+        return $this->success(
+            new UserResource($user->fresh(['roles', 'serviceProvider', 'broker', 'client'])),
+            'Broker user updated successfully.'
+        );
     }
 
     public function destroy(Broker $broker, User $user): JsonResponse

@@ -2,15 +2,20 @@
 
 namespace Database\Seeders;
 
+use App\Models\Area;
 use App\Models\Broker;
 use App\Models\Claim;
 use App\Models\ClaimStatusHistory;
 use App\Models\Client;
+use App\Models\ClientPaymentTransaction;
 use App\Models\Good;
+use App\Models\InsuranceCategory;
+use App\Models\InsuranceService;
 use App\Models\ServiceProvider;
 use App\Models\ServiceProviderOrder;
 use App\Models\ServiceProviderOrderItem;
 use App\Models\User;
+use App\Models\Zone;
 use App\Services\ServiceProviders\ServiceProviderWalletService;
 use Illuminate\Database\Seeder;
 
@@ -21,10 +26,68 @@ class SampledataProvider extends Seeder
         $admin = User::findOrFail(1);
         $walletService = app(ServiceProviderWalletService::class);
 
+        $zones = [
+            'CENTRAL' => ['name' => 'Central Zone', 'code' => 'CENTRAL', 'status' => 'active'],
+            'GREATER_KAMPALA' => ['name' => 'Greater Kampala', 'code' => 'GKA', 'status' => 'active'],
+        ];
+
+        foreach ($zones as $code => $data) {
+            $zoneRecords[$code] = Zone::updateOrCreate(['code' => $code], $data + ['created_by' => $admin->id, 'updated_by' => $admin->id]);
+        }
+
+        $areas = [
+            'KAMPALA_CENTRAL' => ['zone' => 'CENTRAL', 'name' => 'Kampala Central'],
+            'NAKAWA' => ['zone' => 'GREATER_KAMPALA', 'name' => 'Nakawa'],
+            'MAKINDYE' => ['zone' => 'GREATER_KAMPALA', 'name' => 'Makindye'],
+            'WAKISO' => ['zone' => 'GREATER_KAMPALA', 'name' => 'Wakiso'],
+        ];
+
+        foreach ($areas as $key => $data) {
+            $areaRecords[$key] = Area::updateOrCreate(
+                ['zone_id' => $zoneRecords[$data['zone']]->id, 'name' => $data['name']],
+                ['status' => 'active', 'created_by' => $admin->id, 'updated_by' => $admin->id]
+            );
+        }
+
+        $insuranceCategories = [
+            'Outpatient' => ['description' => 'Consultation and outpatient medical services.'],
+            'Inpatient' => ['description' => 'Hospital admission and inpatient care.'],
+            'Pharmacy' => ['description' => 'Prescriptions and dispensed medication.'],
+        ];
+
+        foreach ($insuranceCategories as $name => $data) {
+            $categoryRecords[$name] = InsuranceCategory::updateOrCreate(
+                ['name' => $name],
+                $data + ['status' => 'active', 'created_by' => $admin->id, 'updated_by' => $admin->id]
+            );
+        }
+
+        $insuranceServices = [
+            ['category' => 'Outpatient', 'name' => 'General Consultation', 'service_code' => 'OUT-001'],
+            ['category' => 'Outpatient', 'name' => 'Dental Cleaning', 'service_code' => 'OUT-002'],
+            ['category' => 'Inpatient', 'name' => 'Emergency Admission', 'service_code' => 'INP-001'],
+            ['category' => 'Pharmacy', 'name' => 'Prescription Dispensing', 'service_code' => 'PHA-001'],
+        ];
+
+        foreach ($insuranceServices as $service) {
+            InsuranceService::updateOrCreate(
+                [
+                    'insurance_category_id' => $categoryRecords[$service['category']]->id,
+                    'name' => $service['name'],
+                ],
+                [
+                    'service_code' => $service['service_code'],
+                    'status' => 'active',
+                    'created_by' => $admin->id,
+                    'updated_by' => $admin->id,
+                ]
+            );
+        }
+
         $providers = [
-            'SP-REG-001' => ['name' => 'City Health Clinic', 'provider_type' => 'clinic', 'ownership_type' => 'private', 'phone' => '+256700100001', 'email' => 'info@cityhealth.test', 'address' => '123 Medical Ave', 'district' => 'Central', 'city' => 'Kampala', 'status' => 'active'],
+            'SP-REG-001' => ['name' => 'City Health Clinic', 'provider_type' => 'clinic', 'ownership_type' => 'private', 'phone' => '+256700100001', 'email' => 'info@cityhealth.test', 'address' => '123 Medical Ave', 'district' => 'Central', 'city' => 'Kampala', 'status' => 'active', 'license_issuing_authority' => 'Uganda Medical and Dental Practitioners Council', 'owner_qualifications' => [['name' => 'Dr. Sarah Namusoke', 'qualification_level' => 'MBChB']]], 
             'SP-REG-002' => ['name' => 'General Hospital', 'provider_type' => 'hospital', 'ownership_type' => 'government', 'phone' => '+256700100002', 'email' => 'admin@generalhospital.test', 'address' => '456 Hospital Road', 'district' => 'Nakawa', 'city' => 'Kampala', 'status' => 'active'],
-            'SP-REG-003' => ['name' => 'MediPharm Pharmacy', 'provider_type' => 'pharmacy', 'ownership_type' => 'private', 'phone' => '+256700100003', 'email' => 'contact@medipharm.test', 'address' => '789 Pharmacy Street', 'district' => 'Makindye', 'city' => 'Kampala', 'status' => 'active'],
+            'SP-REG-003' => ['name' => 'MediPharm Pharmacy', 'provider_type' => 'pharmacy', 'ownership_type' => 'private', 'phone' => '+256700100003', 'email' => 'contact@medipharm.test', 'address' => '789 Pharmacy Street', 'district' => 'Makindye', 'city' => 'Kampala', 'status' => 'active', 'license_issuing_authority' => 'National Drug Authority', 'owner_qualifications' => [['name' => 'Grace Atuhaire', 'qualification_level' => 'B.Pharm']]],
         ];
 
         foreach ($providers as $registrationNumber => $data) {
@@ -47,15 +110,64 @@ class SampledataProvider extends Seeder
         }
 
         $clients = [
-            'jane.doe@aidplus.test' => ['client_type' => 'individual', 'first_name' => 'Jane', 'last_name' => 'Doe', 'gender' => 'female', 'date_of_birth' => '1990-05-15', 'phone' => '+256700300001', 'email' => 'jane.doe@aidplus.test', 'address' => '111 Client Street', 'district' => 'Central', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-001']->id, 'status' => 'active'],
-            'bob.johnson@aidplus.test' => ['client_type' => 'individual', 'first_name' => 'Bob', 'last_name' => 'Johnson', 'gender' => 'male', 'date_of_birth' => '1985-08-20', 'phone' => '+256700300002', 'email' => 'bob.johnson@aidplus.test', 'address' => '222 Client Avenue', 'district' => 'Nakawa', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-002']->id, 'status' => 'active'],
-            'corp@acme.test' => ['client_type' => 'company', 'company_name' => 'Acme Corporation', 'registration_number' => 'CR-001', 'contact_person_name' => 'Alice Williams', 'contact_person_phone' => '+256700300003', 'contact_person_email' => 'alice@acme.test', 'phone' => '+256700300004', 'email' => 'corp@acme.test', 'address' => '333 Corporate Blvd', 'district' => 'Wakiso', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-001']->id, 'status' => 'active'],
+            'jane.doe@aidplus.test' => ['client_type' => 'individual', 'first_name' => 'Jane', 'last_name' => 'Doe', 'gender' => 'female', 'date_of_birth' => '1990-05-15', 'phone' => '+256700300001', 'email' => 'jane.doe@aidplus.test', 'address' => '111 Client Street', 'zone_id' => $zoneRecords['CENTRAL']->id, 'area_id' => $areaRecords['KAMPALA_CENTRAL']->id, 'district' => 'Kampala Central', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-001']->id, 'status' => 'active'],
+            'bob.johnson@aidplus.test' => ['client_type' => 'individual', 'first_name' => 'Bob', 'last_name' => 'Johnson', 'gender' => 'male', 'date_of_birth' => '1985-08-20', 'phone' => '+256700300002', 'email' => 'bob.johnson@aidplus.test', 'address' => '222 Client Avenue', 'zone_id' => $zoneRecords['GREATER_KAMPALA']->id, 'area_id' => $areaRecords['NAKAWA']->id, 'district' => 'Nakawa', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-002']->id, 'status' => 'active'],
+            'corp@acme.test' => ['client_type' => 'company', 'company_name' => 'Acme Corporation', 'registration_number' => 'CR-001', 'contact_person_name' => 'Alice Williams', 'contact_person_phone' => '+256700300003', 'contact_person_email' => 'alice@acme.test', 'phone' => '+256700300004', 'email' => 'corp@acme.test', 'address' => '333 Corporate Blvd', 'zone_id' => $zoneRecords['GREATER_KAMPALA']->id, 'area_id' => $areaRecords['WAKISO']->id, 'district' => 'Wakiso', 'city' => 'Kampala', 'broker_id' => $brokerRecords['BR-REG-001']->id, 'status' => 'active'],
         ];
 
         foreach ($clients as $email => $data) {
             $clientRecords[$email] = Client::updateOrCreate(
                 ['email' => $email],
                 $data + ['notes' => 'Seeded sample client', 'created_by' => $admin->id, 'updated_by' => $admin->id]
+            );
+        }
+
+        $payments = [
+            'PAY-20260608-CLIENT1' => [
+                'client' => 'jane.doe@aidplus.test',
+                'category' => 'Outpatient',
+                'payment_method' => 'mtn_mobile_money',
+                'amount' => 125000,
+                'currency' => 'UGX',
+                'phone_number' => '+256700300001',
+                'status' => 'completed',
+                'transaction_reference' => 'MTN-REF-0001',
+                'provider_reference' => 'AIDPLUS-MM-1001',
+                'paid_at' => now()->subDays(5),
+                'notes' => 'Outpatient cover top-up.',
+            ],
+            'PAY-20260608-CLIENT2' => [
+                'client' => 'corp@acme.test',
+                'category' => 'Inpatient',
+                'payment_method' => 'airtel_money',
+                'amount' => 350000,
+                'currency' => 'UGX',
+                'phone_number' => '+256700300004',
+                'status' => 'pending',
+                'transaction_reference' => 'AIR-REF-0002',
+                'notes' => 'Corporate inpatient premium installment.',
+            ],
+        ];
+
+        foreach ($payments as $reference => $data) {
+            ClientPaymentTransaction::updateOrCreate(
+                ['reference_number' => $reference],
+                [
+                    'client_id' => $clientRecords[$data['client']]->id,
+                    'insurance_category_id' => $categoryRecords[$data['category']]->id,
+                    'payment_method' => $data['payment_method'],
+                    'amount' => $data['amount'],
+                    'currency' => $data['currency'],
+                    'phone_number' => $data['phone_number'],
+                    'status' => $data['status'],
+                    'transaction_reference' => $data['transaction_reference'] ?? null,
+                    'provider_reference' => $data['provider_reference'] ?? null,
+                    'paid_at' => $data['paid_at'] ?? null,
+                    'notes' => $data['notes'] ?? null,
+                    'created_by' => $admin->id,
+                    'updated_by' => $admin->id,
+                    'meta' => ['seeded' => true],
+                ]
             );
         }
 

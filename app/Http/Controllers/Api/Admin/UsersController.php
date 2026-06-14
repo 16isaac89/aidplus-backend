@@ -28,14 +28,18 @@ class UsersController extends ApiController
         $user = User::create($request->validated());
         $user->roles()->sync($request->validated('roles', []));
 
-        return $this->success(new UserResource($user->load('roles')), 'User created successfully.', 201);
+        return $this->success(
+            new UserResource($user->load(['roles', 'serviceProvider', 'broker', 'client'])),
+            'User created successfully.',
+            201
+        );
     }
 
     public function show(User $user): JsonResponse
     {
         Gate::authorize('user_show');
 
-        return $this->success(new UserResource($user->load('roles')), 'User details.');
+        return $this->success(new UserResource($user->load(['roles', 'serviceProvider', 'broker', 'client'])), 'User details.');
     }
 
     public function update(UpdatePortalUserRequest $request, User $user): JsonResponse
@@ -53,7 +57,10 @@ class UsersController extends ApiController
             $user->roles()->sync($request->validated('roles', []));
         }
 
-        return $this->success(new UserResource($user->fresh('roles')), 'User updated successfully.');
+        return $this->success(
+            new UserResource($user->fresh(['roles', 'serviceProvider', 'broker', 'client'])),
+            'User updated successfully.'
+        );
     }
 
     public function destroy(User $user): JsonResponse

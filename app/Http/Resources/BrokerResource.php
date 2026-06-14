@@ -26,6 +26,7 @@ class BrokerResource extends JsonResource
             'status' => $this->status,
             'notes' => $this->notes,
             'clients_count' => $this->whenCounted('clients'),
+            'clients' => ClientResource::collection($this->whenLoaded('clients')),
             'created_at' => $this->created_at,
         ];
     }

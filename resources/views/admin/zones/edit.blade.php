@@ -1,0 +1,5 @@
+@extends('layouts.admin')
+@section('content')
+<x-ui.page-header title="Edit Zone" subtitle="Update naming, code, and active status for this zone." />
+<div class="card p-4"><form method="POST" action="{{ route('admin.zones.update', $zone) }}" class="row g-3">@csrf @method('PUT')<div class="col-md-6"><label class="form-label">Zone Name</label><input class="form-control" name="name" value="{{ old('name', $zone->name) }}"></div><div class="col-md-3"><label class="form-label">Code</label><input class="form-control" name="code" value="{{ old('code', $zone->code) }}"></div><div class="col-md-3"><label class="form-label">Status</label><select class="form-select" name="status"><option value="active" @selected($zone->status==='active')>Active</option><option value="inactive" @selected($zone->status==='inactive')>Inactive</option></select></div><div class="col-12"><label class="form-label">Notes</label><textarea class="form-control" name="notes" rows="4">{{ old('notes', $zone->notes) }}</textarea></div><div class="col-12"><button class="btn btn-primary">Save changes</button></div></form></div>
+@endsection
